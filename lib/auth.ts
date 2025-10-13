@@ -29,6 +29,22 @@ export function login(email: string, password: string): User {
   return user
 }
 
+export function loginWithGoogle(): Promise<User> {
+  // Mock Google OAuth - in production, use OAuth provider
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const user: User = {
+        id: Math.random().toString(36).substr(2, 9),
+        email: "user@gmail.com",
+        name: "Google User",
+        role: "user",
+      }
+      localStorage.setItem("current_user", JSON.stringify(user))
+      resolve(user)
+    }, 1000)
+  })
+}
+
 export function logout(): void {
   localStorage.removeItem("current_user")
 }
@@ -40,4 +56,24 @@ export function isAuthenticated(): boolean {
 export function isAdmin(): boolean {
   const user = getCurrentUser()
   return user?.role === "admin"
+}
+
+export function requestPasswordReset(email: string): Promise<void> {
+  // Mock password reset - in production, send reset email
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      console.log(`Password reset email sent to ${email}`)
+      resolve()
+    }, 1000)
+  })
+}
+
+export function resetPassword(token: string, newPassword: string): Promise<void> {
+  // Mock password reset - in production, validate token and update password
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      console.log(`Password reset with token ${token}`)
+      resolve()
+    }, 1000)
+  })
 }

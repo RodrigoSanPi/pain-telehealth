@@ -47,10 +47,10 @@ export function Header() {
             <span className="sr-only">Toggle theme</span>
           </Button>
           <Button variant="ghost" asChild>
-            <Link href="/dashboard">Sign In</Link>
+            <Link href="/sign-in">Sign In</Link>
           </Button>
           <Button asChild>
-            <Link href="/dashboard">Try Now</Link>
+            <Link href="/sign-up">Try Now</Link>
           </Button>
         </div>
       </div>
