@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -57,6 +57,17 @@ export function DashboardLayout({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null)
 
+  const [sidebarWidth, setSidebarWidth] = useState(256) // Default 256px (w-64)
+  const [isResizing, setIsResizing] = useState(false)
+  const sidebarRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const savedWidth = localStorage.getItem("sidebarWidth")
+    if (savedWidth) {
+      setSidebarWidth(Number.parseInt(savedWidth, 10))
+    }
+  }, [])
+
   useEffect(() => {
     const currentUser = getCurrentUser()
     if (!currentUser) {
@@ -71,6 +82,44 @@ export function DashboardLayout({
       setUser(mockUser)
     }
   }, [])
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsResizing(true)
+  }
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isResizing) return
+
+      const newWidth = e.clientX
+      const minWidth = 200
+      const maxWidth = 500
+
+      if (newWidth >= minWidth && newWidth <= maxWidth) {
+        setSidebarWidth(newWidth)
+        localStorage.setItem("sidebarWidth", newWidth.toString())
+      }
+    }
+
+    const handleMouseUp = () => {
+      setIsResizing(false)
+    }
+
+    if (isResizing) {
+      document.addEventListener("mousemove", handleMouseMove)
+      document.addEventListener("mouseup", handleMouseUp)
+      document.body.style.cursor = "col-resize"
+      document.body.style.userSelect = "none"
+    }
+
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove)
+      document.removeEventListener("mouseup", handleMouseUp)
+      document.body.style.cursor = ""
+      document.body.style.userSelect = ""
+    }
+  }, [isResizing])
 
   const handleLogout = () => {
     logout()
@@ -120,7 +169,9 @@ export function DashboardLayout({
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 border-r border-border bg-card transform transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        ref={sidebarRef}
+        style={{ width: sidebarWidth }}
+        className={`fixed lg:static inset-y-0 left-0 z-50 border-r border-border bg-card transform transition-transform duration-200 ease-in-out lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -268,6 +319,13 @@ export function DashboardLayout({
               Logout
             </Button>
           </div>
+        </div>
+
+        <div
+          className="hidden lg:block absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/50 transition-colors group"
+          onMouseDown={handleMouseDown}
+        >
+          <div className="absolute top-1/2 right-0 -translate-y-1/2 w-1 h-12 bg-primary/30 group-hover:bg-primary/70 transition-colors rounded-l" />
         </div>
       </aside>
 
