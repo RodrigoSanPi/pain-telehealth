@@ -1,7 +1,7 @@
 "use client"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Bot, User } from "lucide-react"
+import { Stethoscope, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useEffect, useState } from "react"
 
@@ -49,7 +49,7 @@ export function ChatBubble({ message, isLoading = false }: ChatBubbleProps) {
     <div className={cn("flex gap-3", !isAssistant && "flex-row-reverse")}>
       <Avatar className="shrink-0">
         <AvatarFallback className={isAssistant ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}>
-          {isAssistant ? <Bot className="h-5 w-5" /> : <User className="h-5 w-5" />}
+          {isAssistant ? <Stethoscope className="h-5 w-5" /> : <User className="h-5 w-5" />}
         </AvatarFallback>
       </Avatar>
 

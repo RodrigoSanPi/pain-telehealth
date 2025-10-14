@@ -17,16 +17,12 @@ interface Message {
   timestamp: Date
 }
 
-export function ChatInterface() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      role: "assistant",
-      content:
-        "Hello! I'm your AI pain management assistant. I'm here to help you understand and manage your chronic pain. How are you feeling today?",
-      timestamp: new Date(),
-    },
-  ])
+interface ChatInterfaceProps {
+  messages: Message[]
+  onMessagesUpdate: (messages: Message[]) => void
+}
+
+export function ChatInterface({ messages, onMessagesUpdate }: ChatInterfaceProps) {
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -50,7 +46,7 @@ export function ChatInterface() {
       timestamp: new Date(),
     }
 
-    setMessages((prev) => [...prev, userMessage])
+    onMessagesUpdate([...messages, userMessage])
     setInput("")
     setIsLoading(true)
 
@@ -75,7 +71,7 @@ Would you like me to elaborate on any of these strategies, or would you prefer t
         timestamp: new Date(),
       }
 
-      setMessages((prev) => [...prev, assistantMessage])
+      onMessagesUpdate([...messages, userMessage, assistantMessage])
     } catch (error) {
       toast({
         title: "Error",

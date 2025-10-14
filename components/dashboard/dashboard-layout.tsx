@@ -6,21 +6,56 @@ import { useState, useEffect } from "react"
 import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Moon, Sun, LogOut, Plus, MessageSquare, Menu, X } from "lucide-react"
+import { Moon, Sun, LogOut, Plus, MessageSquare, Menu, X, Pencil, Trash2, Check, XIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { getCurrentUser, logout } from "@/lib/auth"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { cn } from "@/lib/utils"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+
+interface Session {
+  id: string
+  title: string
+  date: string
+}
 
 interface DashboardLayoutProps {
   children: React.ReactNode
+  sessions: Session[]
+  currentSessionId: string
+  onNewChat: () => void
+  onSessionClick: (sessionId: string) => void
+  onEditSession: (sessionId: string, newTitle: string) => void
+  onDeleteSession: (sessionId: string) => void
 }
 
-export function DashboardLayout({ children }: DashboardLayoutProps) {
+export function DashboardLayout({
+  children,
+  sessions,
+  currentSessionId,
+  onNewChat,
+  onSessionClick,
+  onEditSession,
+  onDeleteSession,
+}: DashboardLayoutProps) {
   const { theme, setTheme } = useTheme()
   const router = useRouter()
   const [user, setUser] = useState(getCurrentUser())
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null)
+  const [editingTitle, setEditingTitle] = useState("")
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null)
 
   useEffect(() => {
     const currentUser = getCurrentUser()
@@ -42,11 +77,36 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     router.push("/")
   }
 
-  const sessions = [
-    { id: "1", title: "Lower back pain discussion", date: "Today" },
-    { id: "2", title: "Medication side effects", date: "Yesterday" },
-    { id: "3", title: "Exercise recommendations", date: "2 days ago" },
-  ]
+  const handleStartEdit = (session: Session) => {
+    setEditingSessionId(session.id)
+    setEditingTitle(session.title)
+  }
+
+  const handleSaveEdit = () => {
+    if (editingSessionId && editingTitle.trim()) {
+      onEditSession(editingSessionId, editingTitle.trim())
+    }
+    setEditingSessionId(null)
+    setEditingTitle("")
+  }
+
+  const handleCancelEdit = () => {
+    setEditingSessionId(null)
+    setEditingTitle("")
+  }
+
+  const handleDelete = (sessionId: string) => {
+    setSessionToDelete(sessionId)
+    setDeleteDialogOpen(true)
+  }
+
+  const confirmDelete = () => {
+    if (sessionToDelete) {
+      onDeleteSession(sessionToDelete)
+      setSessionToDelete(null)
+    }
+    setDeleteDialogOpen(false)
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -93,7 +153,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
           {/* New chat button */}
           <div className="p-4">
-            <Button className="w-full" onClick={() => window.location.reload()}>
+            <Button className="w-full" onClick={onNewChat}>
               <Plus className="mr-2 h-4 w-4" />
               New Chat
             </Button>
@@ -104,16 +164,86 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <h3 className="text-xs font-semibold text-muted-foreground uppercase mb-2">Recent Sessions</h3>
             <div className="space-y-1">
               {sessions.map((session) => (
-                <button
+                <div
                   key={session.id}
-                  className="w-full flex items-start gap-2 p-2 rounded-lg hover:bg-accent text-left transition-colors"
+                  className={cn(
+                    "group relative flex items-start gap-2 p-2 rounded-lg transition-colors",
+                    currentSessionId === session.id
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "hover:bg-accent",
+                  )}
                 >
-                  <MessageSquare className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm truncate">{session.title}</p>
-                    <p className="text-xs text-muted-foreground">{session.date}</p>
-                  </div>
-                </button>
+                  {editingSessionId === session.id ? (
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <MessageSquare className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <input
+                          type="text"
+                          value={editingTitle}
+                          onChange={(e) => setEditingTitle(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") handleSaveEdit()
+                            if (e.key === "Escape") handleCancelEdit()
+                          }}
+                          className="flex-1 bg-background border border-border rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          autoFocus
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 pl-6">
+                        <Button size="sm" variant="default" className="h-7 text-xs flex-1" onClick={handleSaveEdit}>
+                          <Check className="h-3 w-3 mr-1" />
+                          Save
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs flex-1 bg-transparent"
+                          onClick={handleCancelEdit}
+                        >
+                          <XIcon className="h-3 w-3 mr-1" />
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => onSessionClick(session.id)}
+                        className="flex items-start gap-2 flex-1 min-w-0 text-left"
+                      >
+                        <MessageSquare className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm truncate">{session.title}</p>
+                          <p className="text-xs text-muted-foreground">{session.date}</p>
+                        </div>
+                      </button>
+                      <div className="hidden group-hover:flex items-center gap-1 shrink-0">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleStartEdit(session)
+                          }}
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6 text-destructive hover:text-destructive"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleDelete(session.id)
+                          }}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
               ))}
             </div>
           </div>
@@ -158,6 +288,28 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         {/* Chat area */}
         <main className="flex-1 overflow-hidden">{children}</main>
       </div>
+
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Session</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this chat session? This action cannot be undone and all messages in this
+              session will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
