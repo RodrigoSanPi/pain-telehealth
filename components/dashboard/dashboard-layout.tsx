@@ -174,36 +174,37 @@ export function DashboardLayout({
                   )}
                 >
                   {editingSessionId === session.id ? (
-                    <div className="flex-1 min-w-0 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <MessageSquare className="h-4 w-4 text-muted-foreground shrink-0" />
-                        <input
-                          type="text"
-                          value={editingTitle}
-                          onChange={(e) => setEditingTitle(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") handleSaveEdit()
-                            if (e.key === "Escape") handleCancelEdit()
-                          }}
-                          className="flex-1 bg-background border border-border rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          autoFocus
-                        />
-                      </div>
-                      <div className="flex items-center gap-2 pl-6">
-                        <Button size="sm" variant="default" className="h-7 text-xs flex-1" onClick={handleSaveEdit}>
-                          <Check className="h-3 w-3 mr-1" />
-                          Save
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs flex-1 bg-transparent"
-                          onClick={handleCancelEdit}
-                        >
-                          <XIcon className="h-3 w-3 mr-1" />
-                          Cancel
-                        </Button>
-                      </div>
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <MessageSquare className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <input
+                        type="text"
+                        value={editingTitle}
+                        onChange={(e) => setEditingTitle(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleSaveEdit()
+                          if (e.key === "Escape") handleCancelEdit()
+                        }}
+                        className="flex-1 min-w-0 bg-background border border-border rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        autoFocus
+                      />
+                      <Button
+                        size="icon"
+                        variant="default"
+                        className="h-7 w-7 shrink-0"
+                        onClick={handleSaveEdit}
+                        title="Save"
+                      >
+                        <Check className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        className="h-7 w-7 shrink-0 bg-transparent"
+                        onClick={handleCancelEdit}
+                        title="Cancel"
+                      >
+                        <XIcon className="h-3 w-3" />
+                      </Button>
                     </div>
                   ) : (
                     <>
